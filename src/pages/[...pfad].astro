@@ -73,6 +73,7 @@ const formular = d.formular.discriminant ? d.formular.value : null;
 
   {karten.length > 0 && (
     <section class="section wrap">
+      {d.kartenTitel && <h2>{d.kartenTitel}</h2>}
       <div class="cards">
         {karten.map((k) => (
           <a class="card" href={seitenUrl(k)}>
@@ -84,7 +85,7 @@ const formular = d.formular.discriminant ? d.formular.value : null;
     </section>
   )}
 
-  {d.ligaAnzeigen && <Liga />}
+  {d.liga.length > 0 && <Liga teile={d.liga} />}
 
   <Downloads downloads={d.downloads} />
 

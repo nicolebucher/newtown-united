@@ -4,48 +4,48 @@
       "name": "Abteilung Sport",
       "seite": "abteilung-sport",
       "unterseiten": [
-        {
-          "name": "BUNTE Liga Dresden",
-          "seite": "bunte-liga-dresden"
-        },
-        {
-          "name": "Ping Pong United",
-          "seite": "ping-pong-united"
-        },
-        {
-          "name": "Sport für Alle",
-          "seite": "sport-fuer-alle"
-        }
+        { "name": "Sport für Alle", "seite": "sport-fuer-alle", "unterseiten": [] },
+        { "name": "Freizeitteam", "seite": "freizeitteam", "unterseiten": [] },
+        { "name": "Beratung & Unterstützung", "seite": "beratung-unterstuetzung", "unterseiten": [] }
       ]
     },
     {
+      "name": "BUNTE Liga Dresden",
+      "seite": "bunte-liga-dresden",
+      "unterseiten": [
+        { "name": "Regelwerk", "seite": "regelwerk", "unterseiten": [] },
+        { "name": "Downloads", "seite": "liga-downloads", "unterseiten": [] },
+        {
+          "name": "Saisons",
+          "seite": "saisons",
+          "unterseiten": [
+            { "name": "Teams", "seite": "teams" },
+            { "name": "Ergebnisse", "seite": "ergebnisse" },
+            { "name": "Termine", "seite": "termine" }
+          ]
+        }
+      ]
+    },
+    { "name": "Ping Pong United", "seite": "ping-pong-united", "unterseiten": [] },
+    {
       "name": "LOUD & UNITED",
       "seite": "loud-united",
-      "unterseiten": []
+      "unterseiten": [
+        { "name": "Vol. 1", "seite": "volume-1", "unterseiten": [] },
+        { "name": "Vol. 2", "seite": "volume-2", "unterseiten": [] }
+      ]
     },
-    {
-      "name": "St. Pieschen",
-      "seite": "st-pieschen",
-      "unterseiten": []
-    },
+    { "name": "St. Pieschen", "seite": "st-pieschen", "unterseiten": [] },
     {
       "name": "Portfolio",
       "seite": "portfolio",
       "unterseiten": [
-        {
-          "name": "Lesung „Freunde“",
-          "seite": "lesung-freunde"
-        },
-        {
-          "name": "Oi! the Cup 2025",
-          "seite": "oi-the-cup-2025"
-        }
+        { "name": "Lesung „Freunde“", "seite": "lesung-freunde", "unterseiten": [] },
+        { "name": "Oi! the Cup 2025", "seite": "oi-the-cup-2025", "unterseiten": [] }
       ]
     },
-    {
-      "name": "Impressum",
-      "seite": "impressum",
-      "unterseiten": []
-    }
+    { "name": "Fördern", "seite": "foerdern", "unterseiten": [] },
+    { "name": "Mitglied werden", "seite": "mitglied-werden", "unterseiten": [] },
+    { "name": "Kontakt", "seite": "kontakt", "unterseiten": [] }
   ]
 }

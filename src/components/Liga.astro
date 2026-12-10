@@ -1,5 +1,21 @@
 ---
-import { liga } from '../lib/einstellungen';
+import { liga as ligaDaten } from '../lib/einstellungen';
+import { oeffentlicheDateiExistiert } from '../lib/seiten';
+
+type Teil = 'zahlen' | 'termine' | 'teams' | 'ergebnisse' | 'partner' | 'regelwerk';
+interface Props { teile: Teil[] }
+const zeige = (t: Teil) => Astro.props.teile.includes(t);
+
+// Keystatic lässt leere Felder beim Speichern weg, darum alles mit Vorgaben lesen.
+type Spieltag = { datum: string; uhrzeit?: string; ort?: string };
+type Team = { name?: string; info?: string };
+type Ergebnis = { spieltag?: string; heim?: string; gast?: string; ergebnis?: string };
+const liga = ligaDaten as {
+  saison?: string; teams?: number | null; spieler?: number | null; spiele?: number | null; tore?: number | null;
+  spieltage?: Spieltag[]; teamsListe?: Team[]; ergebnisse?: Ergebnis[]; partner?: string[];
+  spielplanLink?: string | null; regelwerk?: string | null;
+};
+const saison = liga.saison ?? '';
 
 const heute = new Date().toISOString().slice(0, 10);
 const datum = (iso: string) =>
@@ -10,20 +26,25 @@ const zahlen = [
   { wert: liga.spiele, text: 'Spiele gespielt' },
   { wert: liga.tore, text: 'Tore' },
 ].filter((z) => z.wert != null);
-const spieltage = [...(liga.spieltage ?? [])].sort((a, b) => a.datum.localeCompare(b.datum));
+const spieltage = [...(liga.spieltage ?? [])].filter((s) => s.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+const teams = (liga.teamsListe ?? []).filter((t) => t.name);
+const ergebnisse = (liga.ergebnisse ?? []).filter((e) => e.heim || e.gast);
+const partner = (liga.partner ?? []).filter(Boolean);
+const regelwerk = oeffentlicheDateiExistiert(liga.regelwerk) ? liga.regelwerk : null;
+const spielplan = liga.spielplanLink;
 ---
-{zahlen.length > 0 && (
+{zeige('zahlen') && zahlen.length > 0 && (
   <section class="section wrap">
-    <h2>Saison {liga.saison} in Zahlen</h2>
+    <h2>Saison {saison} in Zahlen</h2>
     <div class="stats">
       {zahlen.map((z) => <div class="stat"><b>{z.wert}</b><span>{z.text}</span></div>)}
     </div>
   </section>
 )}
 
-{spieltage.length > 0 && (
+{zeige('termine') && spieltage.length > 0 && (
   <section class="section wrap">
-    <h2>Spieltage {liga.saison}</h2>
+    <h2>Spieltage {saison}</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Spieltag</th><th>Datum</th><th>Uhrzeit</th><th>Ort</th></tr></thead>
@@ -36,14 +57,59 @@ const spieltage = [...(liga.spieltage ?? [])].sort((a, b) => a.datum.localeCompa
         </tbody>
       </table>
     </div>
+    {spielplan && <p><a class="btn ghost" href={spielplan} rel="noopener">Kompletter Spielplan</a></p>}
   </section>
 )}
 
-{liga.partner?.length > 0 && (
+{zeige('teams') && (
+  <section class="section wrap">
+    <h2>Teams {saison}</h2>
+    {teams.length > 0 ? (
+      <div class="team-liste">
+        {teams.map((t) => <div class="team"><strong>{t.name}</strong>{t.info && <span>{t.info}</span>}</div>)}
+      </div>
+    ) : (
+      <p class="platzhalter">Die Teams der Saison {saison} stehen hier, sobald sie eingetragen sind.</p>
+    )}
+  </section>
+)}
+
+{zeige('ergebnisse') && (
+  <section class="section wrap">
+    <h2>Ergebnisse {saison}</h2>
+    {ergebnisse.length > 0 ? (
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Spieltag</th><th>Begegnung</th><th>Ergebnis</th></tr></thead>
+          <tbody>
+            {ergebnisse.map((e) => (
+              <tr><td>{e.spieltag}</td><td>{e.heim} – {e.gast}</td><td><b>{e.ergebnis}</b></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="platzhalter">Die Ergebnisse der Saison {saison} stehen hier, sobald sie eingetragen sind.</p>
+    )}
+    {spielplan && <p><a class="btn ghost" href={spielplan} rel="noopener">Alle Ergebnisse und Tabelle bei free-tournament.com</a></p>}
+  </section>
+)}
+
+{zeige('regelwerk') && (
+  <section class="section wrap">
+    {regelwerk ? (
+      <a class="btn" href={regelwerk} download>Regelwerk herunterladen (PDF)</a>
+    ) : (
+      <p class="platzhalter">Das Regelwerk als PDF folgt in Kürze.</p>
+    )}
+  </section>
+)}
+
+{zeige('partner') && partner.length > 0 && (
   <section class="section wrap prose">
     <h2>Gemeinsam organisiert</h2>
     <p>Die BUNTE Liga wird unterstützt von diesen Partnern und richtet sich an Teams aus Dresden und Umgebung:</p>
-    <ul>{liga.partner.map((p) => <li>{p}</li>)}</ul>
+    <ul>{partner.map((p) => <li>{p}</li>)}</ul>
   </section>
 )}
 
@@ -54,3 +120,10 @@ const spieltage = [...(liga.spieltage ?? [])].sort((a, b) => a.datum.localeCompa
     zeile.classList.toggle('past', (zeile.dataset.date ?? '') < heute);
   });
 </script>
+
+<style>
+  .team-liste { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .team { display: grid; gap: 4px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--rot); border-radius: var(--radius); }
+  .team span { color: var(--muted); font-size: .92rem; }
+  .platzhalter { color: var(--muted); }
+</style>

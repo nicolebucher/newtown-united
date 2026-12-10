@@ -117,6 +117,10 @@ export default config({
 
         extras: fields.object(
           {
+            kartenTitel: fields.text({
+              label: 'Überschrift über den Kacheln',
+              description: 'z. B. „Unsere Angebote“. Kann leer bleiben.',
+            }),
             karten: fields.array(fields.relationship({ label: 'Seite', collection: 'seiten' }), {
               label: 'Kacheln mit Links zu anderen Seiten',
               itemLabel: (p) => p.value ?? 'Seite wählen',
@@ -137,10 +141,17 @@ export default config({
                 itemLabel: (p) => p.fields.titel.value || 'Download',
               },
             ),
-            ligaAnzeigen: fields.checkbox({
-              label: 'Zahlen und Spieltage der BUNTEN Liga anzeigen',
-              description: 'Die Daten pflegst du unter Einstellungen → BUNTE Liga.',
-              defaultValue: false,
+            liga: fields.multiselect({
+              label: 'Daten der BUNTEN Liga anzeigen',
+              description: 'Die Daten pflegst du unter Einstellungen → BUNTE Liga. Nichts ankreuzen, dann erscheint nichts davon.',
+              options: [
+                { label: 'Saison in Zahlen', value: 'zahlen' },
+                { label: 'Termine (Spieltage)', value: 'termine' },
+                { label: 'Teams', value: 'teams' },
+                { label: 'Ergebnisse', value: 'ergebnisse' },
+                { label: 'Partner', value: 'partner' },
+                { label: 'Regelwerk (PDF)', value: 'regelwerk' },
+              ],
             }),
             formular: fields.conditional(
               fields.checkbox({ label: 'Formular anzeigen', defaultValue: false }),
@@ -165,7 +176,7 @@ export default config({
           },
           {
             label: '3. Unter dem Hauptteil',
-            description: 'Kacheln, Downloads, Liga-Zahlen und Formular. Alles freiwillig.',
+            description: 'Kacheln, Downloads, Liga-Daten und Formular. Alles freiwillig.',
           },
         ),
 
@@ -205,11 +216,33 @@ export default config({
                   collection: 'seiten',
                   validation: { isRequired: true },
                 }),
+                unterseiten: fields.array(
+                  fields.object({
+                    name: fields.text({
+                      label: 'Name im Menü',
+                      description: 'Leer lassen, dann wird der Seitenname verwendet.',
+                    }),
+                    seite: fields.relationship({
+                      label: 'Welche Seite öffnet sich beim Klick?',
+                      collection: 'seiten',
+                      validation: { isRequired: true },
+                    }),
+                  }),
+                  {
+                    label: 'Unter-Unterpunkte (freiwillig)',
+                    description: 'Für eine dritte Ebene, z. B. BUNTE Liga ▸ Saisons ▸ Teams. Meist leer lassen.',
+                    itemLabel: (p) => p.fields.name.value || p.fields.seite.value || 'Neuer Unterpunkt',
+                  },
+                ),
               }),
               {
                 label: 'Unterpunkte im Aufklappmenü',
                 description: 'Die Seiten dieser Kategorie. Ihre Webadresse beginnt dann mit der Adresse des Menüpunkts.',
-                itemLabel: (p) => p.fields.name.value || p.fields.seite.value || 'Neuer Unterpunkt',
+                itemLabel: (p) => {
+                  const name = p.fields.name.value || p.fields.seite.value || 'Neuer Unterpunkt';
+                  const unter = p.fields.unterseiten.elements.map((u) => u.fields.name.value || u.fields.seite.value).filter(Boolean);
+                  return unter.length ? `${name} (${unter.join(', ')})` : name;
+                },
               },
             ),
           }),
@@ -219,7 +252,10 @@ export default config({
             itemLabel: (p) => {
               const name = p.fields.name.value || p.fields.seite.value || 'Neuer Menüpunkt';
               const unter = p.fields.unterseiten.elements
-                .map((u) => u.fields.name.value || u.fields.seite.value)
+                .map((u) => {
+                  const n = u.fields.name.value || u.fields.seite.value;
+                  return u.fields.unterseiten.elements.length ? `${n} ▸ …` : n;
+                })
                 .filter(Boolean);
               return unter.length ? `${name}  ▸  ${unter.join(' · ')}` : name;
             },
@@ -244,6 +280,25 @@ export default config({
             ort: fields.text({ label: 'Ort' }),
           }),
           { label: 'Spieltage', itemLabel: (p) => `${p.fields.datum.value ?? ''} · ${p.fields.ort.value}` },
+        ),
+        teamsListe: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Teamname', validation: { isRequired: true } }),
+            info: fields.text({ label: 'Kurze Info', description: 'z. B. Verein, Stadtteil oder Ansprechperson. Kann leer bleiben.' }),
+          }),
+          { label: 'Teams der Saison', itemLabel: (p) => p.fields.name.value || 'Team' },
+        ),
+        ergebnisse: fields.array(
+          fields.object({
+            spieltag: fields.text({ label: 'Spieltag', description: 'z. B. 1. Spieltag oder das Datum' }),
+            heim: fields.text({ label: 'Team 1' }),
+            gast: fields.text({ label: 'Team 2' }),
+            ergebnis: fields.text({ label: 'Ergebnis', description: 'z. B. 3:1' }),
+          }),
+          {
+            label: 'Ergebnisse',
+            itemLabel: (p) => `${p.fields.spieltag.value} · ${p.fields.heim.value} – ${p.fields.gast.value} ${p.fields.ergebnis.value}`,
+          },
         ),
         partner: fields.array(fields.text({ label: 'Name' }), {
           label: 'Partner',
