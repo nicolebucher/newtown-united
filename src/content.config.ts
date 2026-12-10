@@ -37,12 +37,13 @@ const seiten = defineCollection({
         .prefault({}),
       extras: z
         .object({
+          kartenTitel: z.string().nullish(),
           karten: z.array(z.string()).default([]),
           downloads: z
             .array(z.object({ titel: z.string().default(''), beschreibung: z.string().nullish(), datei: z.string().nullish() }))
             .default([])
             .transform((l) => l.filter((x) => x.titel)),
-          ligaAnzeigen: z.boolean().default(false),
+          liga: z.array(z.enum(['zahlen', 'termine', 'teams', 'ergebnisse', 'partner', 'regelwerk'])).default([]),
           formular: z
             .discriminatedUnion('discriminant', [
               z.object({
