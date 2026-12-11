@@ -1,6 +1,43 @@
 {
   "name": "2027",
-  "spieltage": [],
-  "teamsListe": [],
+  "teams": 2,
+  "spieltage": [
+    {
+      "datum": "2027-03-23",
+      "uhrzeit": "17:30–21:00",
+      "ort": "Teplitzer Str. 17, Dresden"
+    },
+    {
+      "datum": "2027-04-20",
+      "uhrzeit": "17:30–21:00"
+    },
+    {
+      "datum": "2027-05-11",
+      "uhrzeit": "17:30–21:00"
+    },
+    {
+      "datum": "2027-08-24",
+      "uhrzeit": "17:30–21:00",
+      "ort": "Teplitzer Str. 17, Dresden"
+    },
+    {
+      "datum": "2027-09-14",
+      "uhrzeit": "17:30–21:00",
+      "ort": "Teplitzer Str. 17, Dresden"
+    },
+    {
+      "datum": "2027-10-05",
+      "uhrzeit": "17:30–21:00",
+      "ort": "Teplitzer Str. 17, Dresden"
+    }
+  ],
+  "teamsListe": [
+    {
+      "name": "Newtown United"
+    },
+    {
+      "name": "SpVgg Löbtown"
+    }
+  ],
   "ergebnisse": []
 }
