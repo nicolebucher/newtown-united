@@ -13,9 +13,11 @@ export default defineConfig({
   // Alte Adressen weiterleiten, damit bestehende Links funktionieren.
   redirects: {
     '/blind-kick': '/st-pieschen/',
-    // Seit Dezember 2026 eigene Menüpunkte statt Unterseiten von Abteilung Sport.
+    // Seit Dezember 2026 eigener Menüpunkt statt Unterseite von Abteilung Sport.
     '/abteilung-sport/bunte-liga-dresden': '/bunte-liga-dresden/',
-    '/abteilung-sport/ping-pong-united': '/ping-pong-united/',
+    // Seit Dezember 2026 zusammengelegt zur Seite Mitgliedschaft.
+    '/mitglied-werden': '/mitgliedschaft/',
+    '/foerdern': '/mitgliedschaft/#foerdern',
   },
   integrations: [react(), markdoc(), keystatic()],
 });

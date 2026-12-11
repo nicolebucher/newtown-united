@@ -68,7 +68,7 @@ export default config({
                 text: fields.text({ label: 'Beschriftung', validation: { isRequired: true } }),
                 link: fields.text({
                   label: 'Wohin führt der Button?',
-                  description: 'Eine Webadresse, eine Seite wie /mitglied-werden/ oder #formular für das Formular unten.',
+                  description: 'Eine Webadresse, eine Seite wie /mitgliedschaft/ oder #formular für das Formular unten.',
                 }),
                 datei: fields.file({
                   label: 'Oder: Datei zum Herunterladen (z. B. PDF)',
@@ -259,6 +259,26 @@ export default config({
                 .filter(Boolean);
               return unter.length ? `${name}  ▸  ${unter.join(' · ')}` : name;
             },
+          },
+        ),
+        aktionen: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Beschriftung', description: 'Leer lassen, dann wird der Seitenname verwendet.' }),
+            seite: fields.relationship({
+              label: 'Welche Seite öffnet sich beim Klick?',
+              collection: 'seiten',
+              validation: { isRequired: true },
+            }),
+            hervorheben: fields.checkbox({
+              label: 'Als roter Button',
+              description: 'Aus: normaler Link. Der rote Button steht auf dem Handy immer oben neben „Menü“.',
+              defaultValue: false,
+            }),
+          }),
+          {
+            label: 'Buttons rechts im Menü',
+            description: 'Zum Beispiel Kontakt und Mitgliedschaft. Stehen rechts neben den Menüpunkten.',
+            itemLabel: (p) => `${p.fields.name.value || p.fields.seite.value || 'Button'}${p.fields.hervorheben.value ? ' (rot)' : ''}`,
           },
         ),
       },

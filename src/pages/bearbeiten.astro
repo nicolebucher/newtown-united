@@ -16,7 +16,7 @@ const zeilen = (eintraege: MenueEintrag[] = [], ebene = 0): Zeile[] =>
     const s = finde(e.seite);
     return s ? [{ seite: s, name: e.name || s.data.titel, ebene }, ...zeilen(e.unterseiten, ebene + 1)] : [];
   });
-const imMenue = zeilen(menue.punkte);
+const imMenue = [...zeilen(menue.punkte), ...zeilen((menue.aktionen ?? []).map((a) => ({ name: a.name, seite: a.seite })))];
 const ohneMenue = alle
   .filter((s) => !imMenue.some((z) => z.seite.id === s.id))
   .sort((a, b) => (a.id === 'start' ? -1 : b.id === 'start' ? 1 : a.data.titel.localeCompare(b.data.titel, 'de')))
@@ -38,7 +38,7 @@ const ohneMenue = alle
     <div class="aufgaben">
       <a class="aufgabe" href="#seiten"><strong>Text oder Bild auf einer Seite ändern</strong><span>Unten die Seite suchen und auf „Bearbeiten“ klicken.</span></a>
       <a class="aufgabe" href={`${ks}/collection/seiten/create`}><strong>Neue Seite anlegen</strong><span>Zum Beispiel für eine neue Veranstaltung. Anleitung weiter unten.</span></a>
-      <a class="aufgabe" href={`${ks}/singleton/menue`}><strong>Menü ändern</strong><span>Reihenfolge, Namen und welche Seiten in einer Kategorie stehen.</span></a>
+      <a class="aufgabe" href={`${ks}/singleton/menue`}><strong>Menü ändern</strong><span>Reihenfolge, Namen, welche Seiten in einer Kategorie stehen und die Buttons rechts.</span></a>
       <a class="aufgabe" href={`${ks}/singleton/liga`}><strong>BUNTE Liga aktualisieren</strong><span>Spieltage, Zahlen, Partner und Regelwerk.</span></a>
       <a class="aufgabe" href={`${ks}/singleton/verein`}><strong>Vereinsdaten</strong><span>Name, E-Mail, Instagram und Logo.</span></a>
     </div>

@@ -7,7 +7,8 @@ export type Seite = CollectionEntry<'seiten'>;
 
 /** Ein Menüpunkt. Unterpunkte können selbst wieder Unterpunkte haben (Menüpunkt ▸ Unterpunkt ▸ Unter-Unterpunkt). */
 export type MenueEintrag = { name?: string | null; seite: string | null; unterseiten?: MenueEintrag[] };
-export const menue = menueDaten as { punkte: MenueEintrag[] };
+export type Aktion = { name?: string | null; seite: string | null; hervorheben?: boolean };
+export const menue = menueDaten as { punkte: MenueEintrag[]; aktionen?: Aktion[] };
 
 /** Für jede Seite im Menü die Kette ihrer Oberseiten, z. B. teams → [bunte-liga-dresden, saisons]. */
 const vorfahren = new Map<string, string[]>();
@@ -38,6 +39,17 @@ export async function navigation(): Promise<NavItem[]> {
       return s ? [{ label: e.name || s.data.titel, href: seitenUrl(s), children: baue(e.unterseiten) }] : [];
     });
   return baue(menue.punkte);
+}
+
+export type AktionItem = { label: string; href: string; rot: boolean };
+
+/** Die Buttons rechts im Menü, z. B. Kontakt und Mitgliedschaft. */
+export async function aktionen(): Promise<AktionItem[]> {
+  const alle = await getCollection('seiten');
+  return (menue.aktionen ?? []).flatMap((a) => {
+    const s = alle.find((x) => x.id === a.seite);
+    return s ? [{ label: a.name || s.data.titel, href: seitenUrl(s), rot: Boolean(a.hervorheben) }] : [];
+  });
 }
 
 /** Prüft, ob eine Datei aus /public wirklich existiert, damit fehlende Bilder nicht als kaputte Grafik erscheinen. */
