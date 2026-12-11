@@ -39,8 +39,37 @@
   "teamsListe": [
     {
       "name": "Newtown United"
+    },
+    {
+      "name": "Street Kicker"
+    },
+    {
+      "name": "Partizan Dresden"
+    },
+    {
+      "name": "Basteikicker"
+    },
+    {
+      "name": "Torpedo Hecht"
+    },
+    {
+      "name": "Lebenshilfe Dresden"
+    },
+    {
+      "name": "Cultis"
+    },
+    {
+      "name": "S.U.F.F. Meniskus Dresden"
+    },
+    {
+      "name": "SpVgg Löbtown"
     }
   ],
-  "ergebnisse": [],
+  "ergebnisse": [
+    {
+      "spieltag": "Meisterschaft",
+      "heim": "Partizan Dresden"
+    }
+  ],
   "spielplanLink": "https://free-tournament.com/de/liga/l873631"
 }
