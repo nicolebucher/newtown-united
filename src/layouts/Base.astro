@@ -2,10 +2,18 @@
 import '@fontsource-variable/archivo';
 import '@fontsource/archivo-black';
 import '../styles/global.css';
-import { navigation as ladeNavigation } from '../lib/seiten';
+import { navigation as ladeNavigation, aktionen as ladeAktionen } from '../lib/seiten';
 import { verein } from '../lib/einstellungen';
 
 const navigation = await ladeNavigation();
+const aktionen = await ladeAktionen();
+// Hat ein Menüpunkt Unterpunkte mit eigenen Unterpunkten (BUNTE Liga ▸ Saison), wird das Aufklappmenü zweispaltig.
+const menuepunkte = navigation.map((item) => ({
+  ...item,
+  mega: item.children.some((c) => c.children.length > 0),
+  einfache: item.children.filter((c) => c.children.length === 0),
+  gruppen: item.children.filter((c) => c.children.length > 0),
+}));
 const site = { name: verein.name || 'Newtown United e.V.' };
 
 interface Props {
@@ -37,40 +45,74 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   <body>
     <div class="rot-linie"></div>
     <header class="site-header">
-      <div class="wrap bar">
+      <div class="bar">
         <a class="brand" href="/">
           {verein.logo && <img src={verein.logo} alt="" width="44" height="44" />}
           <span>Newtown United <small>e.V.</small></span>
         </a>
-        <div class="mobile-nav">
-          <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-          <label for="nav-toggle" class="nav-button">Menü</label>
-          <nav aria-label="Hauptmenü">
-            <ul>
-              {navigation.map((item) => (
-                <li class={item.children.length > 0 ? 'has-children' : ''}>
-                  <a href={item.href} class={isActive(item.href) ? 'active' : ''}>{item.label}</a>
-                  {item.children.length > 0 && (
-                    <ul>
-                      {item.children.map((child) => (
-                        <li>
-                          <a href={child.href} class={isActive(child.href) ? 'active' : ''}>{child.label}</a>
-                          {child.children.length > 0 && (
-                            <ul class="ebene-3">
-                              {child.children.map((enkel) => (
-                                <li><a href={enkel.href} class={isActive(enkel.href) ? 'active' : ''}>{enkel.label}</a></li>
-                              ))}
+        <nav id="hauptmenue" class="hauptmenue" aria-label="Hauptmenü">
+          <ul class="punkte">
+            {menuepunkte.map((item) => (
+              <li class:list={['punkt', { 'hat-unter': item.children.length > 0, mega: item.mega }]}>
+                <a href={item.href} class:list={{ active: isActive(item.href) }}>
+                  {item.label}
+                  {item.children.length > 0 && <svg class="pfeil" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>}
+                </a>
+                {item.children.length > 0 && (
+                  <button type="button" class="aufklappen" aria-expanded="false" aria-label={`${item.label}: Unterpunkte zeigen`}>
+                    <svg width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                  </button>
+                )}
+                {item.children.length > 0 && (
+                  <div class="unter">
+                    {item.mega ? (
+                      <>
+                        <div class="spalte">
+                          <a class:list={['spalte-titel', { active: path === item.href }]} href={item.href}>{item.label}</a>
+                          <ul>
+                            {item.einfache.map((c) => <li><a href={c.href} class:list={{ active: isActive(c.href) }}>{c.label}</a></li>)}
+                          </ul>
+                        </div>
+                        {item.gruppen.map((g) => (
+                          <div class="spalte">
+                            <a class:list={['spalte-titel', { active: path === g.href }]} href={g.href}>{g.label}</a>
+                            <ul>
+                              {g.children.map((e) => <li><a href={e.href} class:list={{ active: isActive(e.href) }}>{e.label}</a></li>)}
                             </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      <ul>
+                        {item.children.map((c) => (
+                          <li>
+                            <a href={c.href} class:list={{ active: isActive(c.href) }}>{c.label}</a>
+                            {c.children.length > 0 && (
+                              <ul class="ebene-3">
+                                {c.children.map((e) => <li><a href={e.href} class:list={{ active: isActive(e.href) }}>{e.label}</a></li>)}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {aktionen.some((a) => !a.rot) && (
+            <div class="aktionen-handy">
+              {aktionen.filter((a) => !a.rot).map((a) => <a class="btn ghost" href={a.href}>{a.label}</a>)}
+            </div>
+          )}
+        </nav>
+        <div class="aktionen">
+          {aktionen.map((a) => (
+            <a href={a.href} class:list={['aktion', { rot: a.rot, active: isActive(a.href) }]}>{a.label}</a>
+          ))}
         </div>
+        <button type="button" class="nav-button" aria-controls="hauptmenue" aria-expanded="false">Menü</button>
       </div>
     </header>
 
@@ -93,49 +135,107 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       </div>
       <div class="rot-linie"></div>
     </footer>
+    <script>
+      // Handy-Menü öffnen und schließen, Unterpunkte auf- und zuklappen.
+      const kopf = document.querySelector<HTMLElement>('.site-header');
+      const knopf = kopf?.querySelector<HTMLButtonElement>('.nav-button');
+      const setzeOffen = (offen: boolean) => {
+        kopf?.classList.toggle('offen', offen);
+        knopf?.setAttribute('aria-expanded', String(offen));
+        if (knopf) knopf.textContent = offen ? 'Schließen' : 'Menü';
+      };
+      knopf?.addEventListener('click', () => setzeOffen(!kopf?.classList.contains('offen')));
+      kopf?.querySelectorAll<HTMLButtonElement>('.aufklappen').forEach((b) => {
+        b.addEventListener('click', () => {
+          const li = b.closest('li');
+          const offen = !li?.classList.contains('offen');
+          li?.classList.toggle('offen', offen);
+          b.setAttribute('aria-expanded', String(offen));
+        });
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setzeOffen(false); });
+      // Die aktuelle Kategorie ist auf dem Handy schon aufgeklappt.
+      kopf?.querySelectorAll<HTMLLIElement>('.hat-unter').forEach((li) => {
+        if (li.querySelector('a.active')) {
+          li.classList.add('offen');
+          li.querySelector('.aufklappen')?.setAttribute('aria-expanded', 'true');
+        }
+      });
+    </script>
   </body>
 </html>
 
 <style>
   .site-header { background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-  .bar { max-width: 1400px; display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); font-family: var(--font-display); font-size: 1.15rem; }
+  .bar { max-width: 1400px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; min-height: 68px; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); font-family: var(--font-display); font-size: 1.15rem; margin-right: auto; }
   .brand small { font-family: var(--font-body); font-weight: 700; font-size: .8rem; color: var(--link); }
+  .hauptmenue ul { list-style: none; margin: 0; padding: 0; }
+  .hauptmenue a { color: var(--fg); text-decoration: none; font-weight: 600; }
+  .hauptmenue a.active { color: var(--link); }
 
-  .nav-toggle { position: absolute; opacity: 0; pointer-events: none; }
-  .nav-button { cursor: pointer; font-weight: 700; padding: 6px 16px; border: 2px solid var(--fg); border-radius: 999px; user-select: none; }
-  .nav-toggle:focus-visible + .nav-button { outline: 3px solid var(--link); outline-offset: 2px; }
-  .mobile-nav nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 16px 18px; max-height: calc(100dvh - 70px); overflow-y: auto; }
-  .mobile-nav ul { list-style: none; margin: 0; padding: 0; }
-  .mobile-nav li ul { padding-left: 16px; }
-  .mobile-nav a { display: block; padding: 8px 0; color: var(--fg); text-decoration: none; font-weight: 600; }
-  .mobile-nav a.active { color: var(--link); }
-  .nav-toggle:checked ~ nav { display: block; }
+  .aktionen { display: flex; align-items: center; gap: 8px; }
+  .aktion { color: var(--fg); text-decoration: none; font-weight: 700; padding: 10px 12px; border-radius: 999px; white-space: nowrap; }
+  .aktion:hover { color: var(--link); }
+  .aktion.rot { background: var(--rot); padding: 11px 20px; }
+  .aktion.rot:hover { background: var(--rot-hover); color: var(--fg); }
 
-  @media (min-width: 1200px) {
-    .nav-button { display: none; }
-    .mobile-nav nav { display: block; position: static; background: none; border: 0; padding: 0; max-height: none; overflow: visible; }
-    .mobile-nav > nav > ul { display: flex; gap: 2px; }
-    .mobile-nav > nav > ul > li { position: relative; }
-    .mobile-nav > nav > ul > li > a { padding: 8px 10px; border-radius: 999px; white-space: nowrap; font-size: .95rem; }
-    .mobile-nav > nav > ul > li > a:hover, .mobile-nav a.active { background: var(--rot); color: var(--fg); }
-    .has-children > ul {
-      display: none; position: absolute; top: 100%; left: 0; min-width: 230px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      padding: 8px !important; box-shadow: 0 12px 28px rgba(0,0,0,.5);
-    }
-    .has-children:hover > ul, .has-children:focus-within > ul { display: block; }
-    .has-children > ul a { padding: 8px 10px; border-radius: 8px; }
-    .has-children > ul a:hover { background: var(--surface-2); }
-    .has-children > ul a.active { background: none; color: var(--link); }
-    .site-header .wrap.bar { padding: 0 20px; }
-    /* Mit allen Menüpunkten wird es eng: bis 1400px nur das Wappen zeigen. */
+  .nav-button { font: inherit; font-weight: 700; color: var(--fg); background: none; cursor: pointer; padding: 8px 16px; min-height: 44px; border: 2px solid var(--fg); border-radius: 999px; }
+
+  /* Handy und Tablet: Menü als Liste unter der Leiste, Unterpunkte zum Aufklappen. */
+  @media (max-width: 1099px) {
     .brand span { display: none; }
-    .has-children .ebene-3 { padding-left: 14px; border-left: 2px solid var(--line); margin-left: 10px; }
-    .has-children .ebene-3 a { font-weight: 500; padding: 6px 10px; }
+    .aktion:not(.rot) { display: none; }
+    .aktion.rot { padding: 10px 16px; }
+    .hauptmenue { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: 1px solid var(--line); padding: 4px 16px 20px; max-height: calc(100dvh - 72px); overflow-y: auto; }
+    .site-header.offen .hauptmenue { display: block; }
+    .punkt { display: grid; grid-template-columns: 1fr auto; align-items: center; border-bottom: 1px solid var(--line); }
+    .punkt > a { padding: 13px 4px; font-size: 1.05rem; }
+    .pfeil { display: none; }
+    .aufklappen { display: grid; place-items: center; width: 44px; height: 44px; color: var(--fg); background: none; border: 0; cursor: pointer; }
+    .aufklappen svg { transition: transform .15s ease; }
+    .offen > .aufklappen svg { transform: rotate(180deg); }
+    .unter { display: none; grid-column: 1 / -1; padding: 0 4px 12px 14px; }
+    .offen > .unter { display: block; }
+    .unter a { display: block; padding: 8px 0; }
+    .mega > .unter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .mega.offen > .unter { display: grid; }
+    .spalte-titel { color: var(--link) !important; font-size: .75rem; font-weight: 700 !important; letter-spacing: .12em; text-transform: uppercase; }
+    .ebene-3 { padding-left: 14px !important; }
+    .aktionen-handy { display: grid; gap: 10px; margin-top: 18px; }
+    .aktionen-handy .btn { justify-content: center; text-align: center; }
   }
+  @media (max-width: 420px) { .nav-button { padding: 8px 12px; } }
 
-  @media (min-width: 1400px) { .brand span { display: inline; } }
+  /* Desktop: Menüpunkte in einer Zeile, Aufklappmenüs beim Drüberfahren. */
+  @media (min-width: 1100px) {
+    .bar { padding: 0 32px; min-height: 72px; gap: 18px; }
+    .brand { margin-right: 6px; }
+    .hauptmenue { flex-grow: 1; }
+    .punkte { display: flex; gap: 2px; }
+    .punkt { position: relative; }
+    .punkt > a { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 999px; white-space: nowrap; font-size: .95rem; }
+    .punkt > a:hover, .punkt > a.active, .hat-unter:hover > a, .hat-unter:focus-within > a { background: var(--rot); color: var(--fg); }
+    .aufklappen, .nav-button, .aktionen-handy { display: none; }
+    .unter {
+      display: none; position: absolute; top: 100%; left: 0; min-width: 240px; margin-top: 6px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px; box-shadow: 0 16px 36px rgba(0,0,0,.6);
+    }
+    /* Unsichtbare Brücke, damit das Menü beim Runterfahren mit der Maus offen bleibt. */
+    .unter::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+    .hat-unter:hover > .unter, .hat-unter:focus-within > .unter { display: block; }
+    .unter a { display: block; padding: 9px 10px; border-radius: 8px; }
+    .unter a:hover { background: var(--surface-2); color: var(--fg); }
+    .ebene-3 { padding-left: 12px !important; margin-left: 10px !important; border-left: 2px solid var(--line); }
+    .ebene-3 a { font-weight: 500; }
+    .mega > .unter { width: 480px; padding: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .mega:hover > .unter, .mega:focus-within > .unter { display: grid; }
+    .spalte + .spalte { border-left: 1px solid var(--line); padding-left: 18px; }
+    .spalte-titel { color: var(--link) !important; font-size: .75rem; font-weight: 700 !important; letter-spacing: .12em; text-transform: uppercase; padding: 0 10px 8px !important; }
+    .spalte-titel:hover { background: none !important; color: var(--fg) !important; }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) { .brand span { display: none; } }
 
   .site-footer { margin-top: 64px; background: var(--surface); color: var(--fg); border-top: 1px solid var(--line); }
   .foot { display: grid; gap: 18px; padding-top: 36px; padding-bottom: 36px; }

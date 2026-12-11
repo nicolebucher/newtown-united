@@ -6,17 +6,18 @@
       "unterseiten": [
         { "name": "Sport für Alle", "seite": "sport-fuer-alle", "unterseiten": [] },
         { "name": "Freizeitteam", "seite": "freizeitteam", "unterseiten": [] },
-        { "name": "Beratung & Unterstützung", "seite": "beratung-unterstuetzung", "unterseiten": [] }
+        { "name": "Beratung & Unterstützung", "seite": "beratung-unterstuetzung", "unterseiten": [] },
+        { "name": "Ping Pong United", "seite": "ping-pong-united", "unterseiten": [] }
       ]
     },
     {
-      "name": "BUNTE Liga Dresden",
+      "name": "BUNTE Liga",
       "seite": "bunte-liga-dresden",
       "unterseiten": [
         { "name": "Regelwerk", "seite": "regelwerk", "unterseiten": [] },
         { "name": "Downloads", "seite": "liga-downloads", "unterseiten": [] },
         {
-          "name": "Saisons",
+          "name": "Saison 2026",
           "seite": "saisons",
           "unterseiten": [
             { "name": "Teams", "seite": "teams" },
@@ -26,7 +27,6 @@
         }
       ]
     },
-    { "name": "Ping Pong United", "seite": "ping-pong-united", "unterseiten": [] },
     {
       "name": "LOUD & UNITED",
       "seite": "loud-united",
@@ -43,9 +43,10 @@
         { "name": "Lesung „Freunde“", "seite": "lesung-freunde", "unterseiten": [] },
         { "name": "Oi! the Cup 2025", "seite": "oi-the-cup-2025", "unterseiten": [] }
       ]
-    },
-    { "name": "Fördern", "seite": "foerdern", "unterseiten": [] },
-    { "name": "Mitglied werden", "seite": "mitglied-werden", "unterseiten": [] },
-    { "name": "Kontakt", "seite": "kontakt", "unterseiten": [] }
+    }
+  ],
+  "aktionen": [
+    { "name": "Kontakt", "seite": "kontakt", "hervorheben": false },
+    { "name": "Mitgliedschaft", "seite": "mitgliedschaft", "hervorheben": true }
   ]
 }
