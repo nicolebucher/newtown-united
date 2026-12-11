@@ -36,7 +36,11 @@
       "ort": "Teplitzer Str. 17"
     }
   ],
-  "teamsListe": [],
+  "teamsListe": [
+    {
+      "name": "Newtown United"
+    }
+  ],
   "ergebnisse": [],
   "spielplanLink": "https://free-tournament.com/de/liga/l873631"
 }
