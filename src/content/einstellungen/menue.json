@@ -47,19 +47,37 @@
         },
         {
           "name": "Saison 2026",
-          "seite": "saisons",
+          "seite": "saison-2026",
           "unterseiten": [
             {
               "name": "Teams",
-              "seite": "teams"
+              "seite": "teams-2026"
             },
             {
               "name": "Ergebnisse",
-              "seite": "ergebnisse"
+              "seite": "ergebnisse-2026"
             },
             {
               "name": "Termine",
-              "seite": "termine"
+              "seite": "termine-2026"
+            }
+          ]
+        },
+        {
+          "name": "Saison 2027",
+          "seite": "saison-2027",
+          "unterseiten": [
+            {
+              "name": "Teams",
+              "seite": "teams-2027"
+            },
+            {
+              "name": "Ergebnisse",
+              "seite": "ergebnisse-2027"
+            },
+            {
+              "name": "Termine",
+              "seite": "termine-2027"
             }
           ]
         }

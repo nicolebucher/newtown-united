@@ -85,7 +85,7 @@ const formular = d.formular.discriminant ? d.formular.value : null;
     </section>
   )}
 
-  {d.liga.length > 0 && <Liga teile={d.liga} />}
+  {d.liga.length > 0 && <Liga teile={d.liga} saison={d.ligaSaison} />}
 
   <Downloads downloads={d.downloads} />
 
