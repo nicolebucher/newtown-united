@@ -67,12 +67,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
                   <div class="unter">
                     {item.mega ? (
                       <>
-                        <div class="spalte">
+                        {item.einfache.length > 0 && <div class="spalte">
                           <a class:list={['spalte-titel', { active: path === item.href }]} href={item.href}>{item.label}</a>
                           <ul>
                             {item.einfache.map((c) => <li><a href={c.href} class:list={{ active: isActive(c.href) }}>{c.label}</a></li>)}
                           </ul>
-                        </div>
+                        </div>}
                         {item.gruppen.map((g) => (
                           <div class="spalte">
                             <a class:list={['spalte-titel', { active: path === g.href }]} href={g.href}>{g.label}</a>
