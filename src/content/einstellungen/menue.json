@@ -88,14 +88,28 @@
       "seite": "loud-united",
       "unterseiten": [
         {
-          "name": "Vol. 1",
-          "seite": "volume-1",
-          "unterseiten": []
+          "name": "Upcoming",
+          "seite": "volume-2",
+          "unterseiten": [
+            {
+              "name": "Volume 2 – 2027",
+              "seite": "volume-2"
+            }
+          ]
         },
         {
-          "name": "Vol. 2",
-          "seite": "volume-2",
-          "unterseiten": []
+          "name": "Volume 1 – 2026",
+          "seite": "volume-1",
+          "unterseiten": [
+            {
+              "name": "Bands",
+              "seite": "vol-1-bands"
+            },
+            {
+              "name": "Recap",
+              "seite": "vol-1-recap"
+            }
+          ]
         }
       ]
     },
