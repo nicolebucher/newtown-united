@@ -1,37 +1,31 @@
 ---
-import { liga as ligaDaten } from '../lib/einstellungen';
+import { liga as ligaDaten, saison as ladeSaison } from '../lib/einstellungen';
 import { oeffentlicheDateiExistiert } from '../lib/seiten';
 
 type Teil = 'zahlen' | 'termine' | 'teams' | 'ergebnisse' | 'partner' | 'regelwerk';
-interface Props { teile: Teil[] }
+interface Props { teile: Teil[]; saison?: string | null }
 const zeige = (t: Teil) => Astro.props.teile.includes(t);
 
 // Keystatic lässt leere Felder beim Speichern weg, darum alles mit Vorgaben lesen.
-type Spieltag = { datum: string; uhrzeit?: string; ort?: string };
-type Team = { name?: string; info?: string };
-type Ergebnis = { spieltag?: string; heim?: string; gast?: string; ergebnis?: string };
-const liga = ligaDaten as {
-  saison?: string; teams?: number | null; spieler?: number | null; spiele?: number | null; tore?: number | null;
-  spieltage?: Spieltag[]; teamsListe?: Team[]; ergebnisse?: Ergebnis[]; partner?: string[];
-  spielplanLink?: string | null; regelwerk?: string | null;
-};
-const saison = liga.saison ?? '';
+const liga = ligaDaten as { partner?: string[]; regelwerk?: string | null };
+const s = ladeSaison(Astro.props.saison) ?? { name: '' };
+const saison = s.name ?? '';
 
 const heute = new Date().toISOString().slice(0, 10);
 const datum = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const zahlen = [
-  { wert: liga.teams, text: 'aktive Teams' },
-  { wert: liga.spieler, text: 'Spieler:innen' },
-  { wert: liga.spiele, text: 'Spiele gespielt' },
-  { wert: liga.tore, text: 'Tore' },
+  { wert: s.teams, text: 'aktive Teams' },
+  { wert: s.spieler, text: 'Spieler:innen' },
+  { wert: s.spiele, text: 'Spiele gespielt' },
+  { wert: s.tore, text: 'Tore' },
 ].filter((z) => z.wert != null);
-const spieltage = [...(liga.spieltage ?? [])].filter((s) => s.datum).sort((a, b) => a.datum.localeCompare(b.datum));
-const teams = (liga.teamsListe ?? []).filter((t) => t.name);
-const ergebnisse = (liga.ergebnisse ?? []).filter((e) => e.heim || e.gast);
+const spieltage = [...(s.spieltage ?? [])].filter((x) => x.datum).sort((a, b) => a.datum.localeCompare(b.datum));
+const teams = (s.teamsListe ?? []).filter((t) => t.name);
+const ergebnisse = (s.ergebnisse ?? []).filter((e) => e.heim || e.gast);
 const partner = (liga.partner ?? []).filter(Boolean);
 const regelwerk = oeffentlicheDateiExistiert(liga.regelwerk) ? liga.regelwerk : null;
-const spielplan = liga.spielplanLink;
+const spielplan = s.spielplanLink;
 ---
 {zeige('zahlen') && zahlen.length > 0 && (
   <section class="section wrap">
@@ -42,21 +36,22 @@ const spielplan = liga.spielplanLink;
   </section>
 )}
 
-{zeige('termine') && spieltage.length > 0 && (
+{zeige('termine') && (
   <section class="section wrap">
     <h2>Spieltage {saison}</h2>
-    <div class="table-wrap">
+    {spieltage.length === 0 && <p class="platzhalter">Die Spieltage der Saison {saison} stehen hier, sobald sie feststehen.</p>}
+    {spieltage.length > 0 && <div class="table-wrap">
       <table>
         <thead><tr><th>Spieltag</th><th>Datum</th><th>Uhrzeit</th><th>Ort</th></tr></thead>
         <tbody>
-          {spieltage.map((s, i) => (
-            <tr data-date={s.datum} class={s.datum < heute ? 'past' : ''}>
-              <td>{i + 1}.</td><td>{datum(s.datum)}</td><td>{s.uhrzeit}</td><td>{s.ort}</td>
+          {spieltage.map((t, i) => (
+            <tr data-date={t.datum} class={t.datum < heute ? 'past' : ''}>
+              <td>{i + 1}.</td><td>{datum(t.datum)}</td><td>{t.uhrzeit}</td><td>{t.ort}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </div>}
     {spielplan && <p><a class="btn ghost" href={spielplan} rel="noopener">Kompletter Spielplan</a></p>}
   </section>
 )}

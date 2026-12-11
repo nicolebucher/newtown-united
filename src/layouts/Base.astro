@@ -198,7 +198,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .unter { display: none; grid-column: 1 / -1; padding: 0 4px 12px 14px; }
     .offen > .unter { display: block; }
     .unter a { display: block; padding: 8px 0; }
-    .mega > .unter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .mega > .unter { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
     .mega.offen > .unter { display: grid; }
     .spalte-titel { color: var(--link) !important; font-size: .75rem; font-weight: 700 !important; letter-spacing: .12em; text-transform: uppercase; }
     .ebene-3 { padding-left: 14px !important; }
@@ -229,7 +229,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .unter a:hover { background: var(--surface-2); color: var(--fg); }
     .ebene-3 { padding-left: 12px !important; margin-left: 10px !important; border-left: 2px solid var(--line); }
     .ebene-3 a { font-weight: 500; }
-    .mega > .unter { width: 480px; padding: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .mega > .unter { width: max-content; padding: 18px; grid-auto-flow: column; grid-auto-columns: minmax(180px, auto); gap: 18px; }
     .mega:hover > .unter, .mega:focus-within > .unter { display: grid; }
     .spalte + .spalte { border-left: 1px solid var(--line); padding-left: 18px; }
     .spalte-titel { color: var(--link) !important; font-size: .75rem; font-weight: 700 !important; letter-spacing: .12em; text-transform: uppercase; padding: 0 10px 8px !important; }

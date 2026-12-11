@@ -4,25 +4,81 @@
       "name": "Abteilung Sport",
       "seite": "abteilung-sport",
       "unterseiten": [
-        { "name": "Sport für Alle", "seite": "sport-fuer-alle", "unterseiten": [] },
-        { "name": "Freizeitteam", "seite": "freizeitteam", "unterseiten": [] },
-        { "name": "Beratung & Unterstützung", "seite": "beratung-unterstuetzung", "unterseiten": [] },
-        { "name": "Ping Pong United", "seite": "ping-pong-united", "unterseiten": [] }
+        {
+          "name": "Sport für Alle",
+          "seite": "sport-fuer-alle",
+          "unterseiten": []
+        },
+        {
+          "name": "Freizeitteam",
+          "seite": "freizeitteam",
+          "unterseiten": []
+        },
+        {
+          "name": "Beratung & Unterstützung",
+          "seite": "beratung-unterstuetzung",
+          "unterseiten": []
+        },
+        {
+          "name": "Ping Pong United",
+          "seite": "ping-pong-united",
+          "unterseiten": []
+        }
       ]
     },
     {
       "name": "BUNTE Liga",
       "seite": "bunte-liga-dresden",
       "unterseiten": [
-        { "name": "Regelwerk", "seite": "regelwerk", "unterseiten": [] },
-        { "name": "Downloads", "seite": "liga-downloads", "unterseiten": [] },
+        {
+          "name": "Aktuelles",
+          "seite": "liga-aktuelles",
+          "unterseiten": []
+        },
+        {
+          "name": "Regelwerk",
+          "seite": "regelwerk",
+          "unterseiten": []
+        },
+        {
+          "name": "Downloads",
+          "seite": "liga-downloads",
+          "unterseiten": []
+        },
         {
           "name": "Saison 2026",
-          "seite": "saisons",
+          "seite": "saison-2026",
           "unterseiten": [
-            { "name": "Teams", "seite": "teams" },
-            { "name": "Ergebnisse", "seite": "ergebnisse" },
-            { "name": "Termine", "seite": "termine" }
+            {
+              "name": "Teams",
+              "seite": "teams-2026"
+            },
+            {
+              "name": "Ergebnisse",
+              "seite": "ergebnisse-2026"
+            },
+            {
+              "name": "Termine",
+              "seite": "termine-2026"
+            }
+          ]
+        },
+        {
+          "name": "Saison 2027",
+          "seite": "saison-2027",
+          "unterseiten": [
+            {
+              "name": "Teams",
+              "seite": "teams-2027"
+            },
+            {
+              "name": "Ergebnisse",
+              "seite": "ergebnisse-2027"
+            },
+            {
+              "name": "Termine",
+              "seite": "termine-2027"
+            }
           ]
         }
       ]
@@ -31,22 +87,50 @@
       "name": "LOUD & UNITED",
       "seite": "loud-united",
       "unterseiten": [
-        { "name": "Vol. 1", "seite": "volume-1", "unterseiten": [] },
-        { "name": "Vol. 2", "seite": "volume-2", "unterseiten": [] }
+        {
+          "name": "Vol. 1",
+          "seite": "volume-1",
+          "unterseiten": []
+        },
+        {
+          "name": "Vol. 2",
+          "seite": "volume-2",
+          "unterseiten": []
+        }
       ]
     },
-    { "name": "St. Pieschen", "seite": "st-pieschen", "unterseiten": [] },
+    {
+      "name": "St. Pieschen",
+      "seite": "st-pieschen",
+      "unterseiten": []
+    },
     {
       "name": "Portfolio",
       "seite": "portfolio",
       "unterseiten": [
-        { "name": "Lesung „Freunde“", "seite": "lesung-freunde", "unterseiten": [] },
-        { "name": "Oi! the Cup 2025", "seite": "oi-the-cup-2025", "unterseiten": [] }
+        {
+          "name": "Lesung „Freunde“",
+          "seite": "lesung-freunde",
+          "unterseiten": []
+        },
+        {
+          "name": "Oi! the Cup 2025",
+          "seite": "oi-the-cup-2025",
+          "unterseiten": []
+        }
       ]
     }
   ],
   "aktionen": [
-    { "name": "Kontakt", "seite": "kontakt", "hervorheben": false },
-    { "name": "Mitgliedschaft", "seite": "mitgliedschaft", "hervorheben": true }
+    {
+      "name": "Kontakt",
+      "seite": "kontakt",
+      "hervorheben": false
+    },
+    {
+      "name": "Mitgliedschaft",
+      "seite": "mitgliedschaft",
+      "hervorheben": true
+    }
   ]
 }

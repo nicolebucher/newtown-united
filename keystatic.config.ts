@@ -14,7 +14,8 @@ export default config({
     brand: { name: 'Newtown United' },
     navigation: {
       Website: ['seiten', 'menue'],
-      Einstellungen: ['liga', 'verein'],
+      'BUNTE Liga': ['saisons', 'liga'],
+      Einstellungen: ['verein'],
     },
   },
   collections: {
@@ -141,9 +142,14 @@ export default config({
                 itemLabel: (p) => p.fields.titel.value || 'Download',
               },
             ),
+            ligaSaison: fields.relationship({
+              label: 'Welche Saison der BUNTEN Liga?',
+              description: 'Für die Liga-Daten unten. Leer lassen, dann die aktuelle Saison.',
+              collection: 'saisons',
+            }),
             liga: fields.multiselect({
               label: 'Daten der BUNTEN Liga anzeigen',
-              description: 'Die Daten pflegst du unter Einstellungen → BUNTE Liga. Nichts ankreuzen, dann erscheint nichts davon.',
+              description: 'Die Daten pflegst du unter BUNTE Liga → Liga-Saisons. Nichts ankreuzen, dann erscheint nichts davon.',
               options: [
                 { label: 'Saison in Zahlen', value: 'zahlen' },
                 { label: 'Termine (Spieltage)', value: 'termine' },
@@ -185,6 +191,51 @@ export default config({
           description: 'Ein Satz. Erscheint, wenn andere Seiten auf diese verlinken, und in Suchergebnissen.',
           multiline: true,
         }),
+      },
+    }),
+    saisons: collection({
+      label: 'Liga-Saisons',
+      slugField: 'name',
+      path: 'src/content/saisons/*',
+      format: 'json',
+      columns: ['name'],
+      schema: {
+        name: fields.slug({
+          name: { label: 'Saison', description: 'z. B. 2027', validation: { isRequired: true } },
+          slug: { label: 'Kurzname', description: 'Wird automatisch ausgefüllt.' },
+        }),
+        teams: fields.integer({ label: 'Aktive Teams' }),
+        spieler: fields.integer({ label: 'Spieler:innen' }),
+        spiele: fields.integer({ label: 'Gespielte Spiele' }),
+        tore: fields.integer({ label: 'Tore' }),
+        spieltage: fields.array(
+          fields.object({
+            datum: fields.date({ label: 'Datum', validation: { isRequired: true } }),
+            uhrzeit: fields.text({ label: 'Uhrzeit', defaultValue: '17:30–21:00' }),
+            ort: fields.text({ label: 'Ort' }),
+          }),
+          { label: 'Termine (Spieltage)', itemLabel: (p) => `${p.fields.datum.value ?? ''} · ${p.fields.ort.value}` },
+        ),
+        teamsListe: fields.array(
+          fields.object({
+            name: fields.text({ label: 'Teamname', validation: { isRequired: true } }),
+            info: fields.text({ label: 'Kurze Info', description: 'z. B. Verein, Stadtteil oder Ansprechperson. Kann leer bleiben.' }),
+          }),
+          { label: 'Teams', itemLabel: (p) => p.fields.name.value || 'Team' },
+        ),
+        ergebnisse: fields.array(
+          fields.object({
+            spieltag: fields.text({ label: 'Spieltag', description: 'z. B. 1. Spieltag oder das Datum' }),
+            heim: fields.text({ label: 'Team 1' }),
+            gast: fields.text({ label: 'Team 2' }),
+            ergebnis: fields.text({ label: 'Ergebnis', description: 'z. B. 3:1' }),
+          }),
+          {
+            label: 'Ergebnisse',
+            itemLabel: (p) => `${p.fields.spieltag.value} · ${p.fields.heim.value} – ${p.fields.gast.value} ${p.fields.ergebnis.value}`,
+          },
+        ),
+        spielplanLink: fields.url({ label: 'Link zum kompletten Spielplan (z. B. free-tournament.com)' }),
       },
     }),
   },
@@ -284,47 +335,19 @@ export default config({
       },
     }),
     liga: singleton({
-      label: 'BUNTE Liga',
+      label: 'BUNTE Liga (allgemein)',
       path: 'src/content/einstellungen/liga',
       format: 'json',
       schema: {
-        saison: fields.text({ label: 'Saison', defaultValue: '2026' }),
-        teams: fields.integer({ label: 'Aktive Teams' }),
-        spieler: fields.integer({ label: 'Spieler:innen' }),
-        spiele: fields.integer({ label: 'Gespielte Spiele' }),
-        tore: fields.integer({ label: 'Tore' }),
-        spieltage: fields.array(
-          fields.object({
-            datum: fields.date({ label: 'Datum', validation: { isRequired: true } }),
-            uhrzeit: fields.text({ label: 'Uhrzeit', defaultValue: '17:30–21:00' }),
-            ort: fields.text({ label: 'Ort' }),
-          }),
-          { label: 'Spieltage', itemLabel: (p) => `${p.fields.datum.value ?? ''} · ${p.fields.ort.value}` },
-        ),
-        teamsListe: fields.array(
-          fields.object({
-            name: fields.text({ label: 'Teamname', validation: { isRequired: true } }),
-            info: fields.text({ label: 'Kurze Info', description: 'z. B. Verein, Stadtteil oder Ansprechperson. Kann leer bleiben.' }),
-          }),
-          { label: 'Teams der Saison', itemLabel: (p) => p.fields.name.value || 'Team' },
-        ),
-        ergebnisse: fields.array(
-          fields.object({
-            spieltag: fields.text({ label: 'Spieltag', description: 'z. B. 1. Spieltag oder das Datum' }),
-            heim: fields.text({ label: 'Team 1' }),
-            gast: fields.text({ label: 'Team 2' }),
-            ergebnis: fields.text({ label: 'Ergebnis', description: 'z. B. 3:1' }),
-          }),
-          {
-            label: 'Ergebnisse',
-            itemLabel: (p) => `${p.fields.spieltag.value} · ${p.fields.heim.value} – ${p.fields.gast.value} ${p.fields.ergebnis.value}`,
-          },
-        ),
+        aktuelleSaison: fields.relationship({
+          label: 'Aktuelle Saison',
+          description: 'Diese Saison zeigen Seiten, bei denen keine Saison ausgewählt ist (z. B. die Zahlen auf der Liga-Startseite).',
+          collection: 'saisons',
+        }),
         partner: fields.array(fields.text({ label: 'Name' }), {
           label: 'Partner',
           itemLabel: (p) => p.value,
         }),
-        spielplanLink: fields.url({ label: 'Link zum kompletten Spielplan' }),
         regelwerk: fields.file({
           label: 'Regelwerk (PDF)',
           directory: 'public/downloads',
