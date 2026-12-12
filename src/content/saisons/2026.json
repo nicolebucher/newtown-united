@@ -2,8 +2,8 @@
   "name": "2026",
   "teams": 9,
   "spieler": 106,
-  "spiele": 60,
-  "tore": 265,
+  "spiele": 72,
+  "tore": 318,
   "spieltage": [
     {
       "datum": "2026-03-17",
@@ -36,7 +36,35 @@
       "ort": "Teplitzer Str. 17"
     }
   ],
-  "teamsListe": [],
+  "teamsListe": [
+    {
+      "name": "Newtown United"
+    },
+    {
+      "name": "Street Kicker"
+    },
+    {
+      "name": "Partizan Dresden"
+    },
+    {
+      "name": "Basteikicker"
+    },
+    {
+      "name": "Torpedo Hecht"
+    },
+    {
+      "name": "Lebenshilfe Dresden"
+    },
+    {
+      "name": "Cultis"
+    },
+    {
+      "name": "SpVgg Löbtown"
+    },
+    {
+      "name": "S.U.F.F. Meniskus Dresden"
+    }
+  ],
   "ergebnisse": [],
   "spielplanLink": "https://free-tournament.com/de/liga/l873631"
 }
