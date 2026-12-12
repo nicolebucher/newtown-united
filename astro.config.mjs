@@ -22,7 +22,7 @@ export default defineConfig({
     '/bunte-liga-dresden/saisons/termine': '/bunte-liga-dresden/saison-2026/termine-2026/',
     // Seit Dezember 2026 zusammengelegt zur Seite Mitgliedschaft.
     '/mitglied-werden': '/mitgliedschaft/',
-    '/foerdern': '/mitgliedschaft/#foerdern',
+    '/foerdern': '/mitgliedschaft/',
   },
   integrations: [react(), markdoc(), keystatic()],
 });
