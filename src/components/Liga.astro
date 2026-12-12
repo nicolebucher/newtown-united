@@ -90,13 +90,9 @@ const spielplan = s.spielplanLink;
   </section>
 )}
 
-{zeige('regelwerk') && (
+{zeige('regelwerk') && regelwerk && (
   <section class="section wrap">
-    {regelwerk ? (
-      <a class="btn" href={regelwerk} download>Regelwerk herunterladen (PDF)</a>
-    ) : (
-      <p class="platzhalter">Das Regelwerk als PDF folgt in Kürze.</p>
-    )}
+    <a class="btn" href={regelwerk} download>Regelwerk herunterladen (PDF)</a>
   </section>
 )}
 
